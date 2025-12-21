@@ -133,30 +133,14 @@ Best-practice answer:
 
 The database or downstream processing would likely break first. At 1,000 webhooks per minute, synchronous processing can overload the app. The correct approach is to acknowledge the webhook quickly and process it asynchronously using a queue or background worker.
 
-Bonus points if you mention:
 
-Idempotency
+| Webhooks              | WebSockets                |
+| --------------------- | ------------------------- |
+| Server → Server       | Server ↔ Client           |
+| One-time HTTP request | Persistent connection     |
+| Event delivery        | Real-time streaming       |
+| Stateless             | Stateful connection       |
+| Retries via HTTP      | Reconnect logic on client |
 
-Deduplication
-
-Rate limiting
-
-Async processing
-
-One-line summary you can remember
-
-WebSockets → real-time, persistent, server push
-
-Webhooks → external events, server-to-server
-
-Scale issues → DB, sync logic, missing async queues
-
-If you want, I can also:
-
-Help you phrase these answers confidently
-
-Do a mock senior interview follow-up
-
-Explain how Stripe retries webhooks and why idempotency matters
 
 Just say the word 👍
