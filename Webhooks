@@ -1,0 +1,162 @@
+1) Why are WebSockets better than long polling and short polling?
+
+Your answer is partially correct, but it needs refinement.
+
+Short polling
+
+Client asks the server every X seconds: “Any update?”
+
+Most requests return no new data
+
+❌ Wastes bandwidth and CPU
+
+❌ High request overhead
+
+Long polling
+
+Client sends a request
+
+Server holds it open until data is available or timeout
+
+Better than short polling, but:
+
+❌ Still creates repeated HTTP connections
+
+❌ Harder to scale
+
+❌ Ties up server resources
+
+WebSockets (the real advantage)
+
+A single persistent connection
+
+Server can push data instantly to the client
+
+No repeated HTTP request/response cycle
+
+Better answer (you can say this):
+
+WebSockets are better because they establish a persistent, full-duplex connection. Unlike short or long polling, they don’t repeatedly open HTTP connections, which reduces network overhead, latency, and server load. The server can push updates instantly instead of waiting for clients to ask.
+
+✅ Key words seniors like:
+
+persistent connection
+
+full-duplex
+
+server push
+
+lower latency
+
+2) If a webhook comes from Stripe and 100 users are connected via WebSockets, should Stripe talk to all 100 users directly? Why or why not?
+Short answer
+
+❌ No, Stripe should never talk directly to users’ WebSockets.
+
+Why?
+
+Stripe doesn’t know your users
+
+Stripe only knows your server
+
+It has no idea which WebSocket belongs to which user
+
+Security
+
+Exposing user WebSocket endpoints to Stripe is a huge security risk
+
+You lose control over validation and authorization
+
+Architecture
+
+Webhooks are server-to-server
+
+WebSockets are server-to-client
+
+Correct flow (this is the important part):
+Stripe
+  ↓ (webhook)
+Your Backend (FastAPI)
+  ↓
+Business Logic
+  ↓
+WebSocket Server
+  ↓
+Only relevant connected users
+
+What you should say:
+
+Stripe should only send a single webhook to our backend. Our server processes the event and then decides which connected WebSocket clients should be notified. This keeps security, control, and scalability intact.
+
+3) What might break first if your FastAPI app receives 1,000 webhooks per minute?
+
+This question tests scaling instincts.
+
+Possible breaking points (in order of likelihood)
+1️⃣ Database
+
+Too many writes
+
+Lock contention
+
+Slow queries
+
+Duplicate webhook retries
+
+👉 Most common failure
+
+2️⃣ Webhook endpoint itself
+
+CPU spikes
+
+Too many concurrent requests
+
+Event loop saturation
+
+3️⃣ Background workers / task queue
+
+If you enqueue each webhook
+
+Queue backlog grows
+
+Delayed processing
+
+4️⃣ WebSocket broadcasting
+
+Sending too many messages at once
+
+Slow clients blocking sends
+
+Memory pressure
+
+Best-practice answer:
+
+The database or downstream processing would likely break first. At 1,000 webhooks per minute, synchronous processing can overload the app. The correct approach is to acknowledge the webhook quickly and process it asynchronously using a queue or background worker.
+
+Bonus points if you mention:
+
+Idempotency
+
+Deduplication
+
+Rate limiting
+
+Async processing
+
+One-line summary you can remember
+
+WebSockets → real-time, persistent, server push
+
+Webhooks → external events, server-to-server
+
+Scale issues → DB, sync logic, missing async queues
+
+If you want, I can also:
+
+Help you phrase these answers confidently
+
+Do a mock senior interview follow-up
+
+Explain how Stripe retries webhooks and why idempotency matters
+
+Just say the word 👍
